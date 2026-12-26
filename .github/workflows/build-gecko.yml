@@ -17,6 +17,10 @@ on:
         description: Last stage, which cannot save a checkpoint
         default: false
         type: boolean
+      dist_cache_key:
+        description: Optional cache key for saving gecko-dist.tar
+        default: ''
+        type: string
     outputs:
       checkpoint:
         value: ${{ jobs.gecko.outputs.checkpoint }}
@@ -159,4 +163,4 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: ${{ runner.temp }}/gecko-dist.tar
-          key: gecko-dist-${{ github.run_id }}-${{ inputs.variant }}
+          key: ${{ inputs.dist_cache_key != '' && inputs.dist_cache_key || format('gecko-dist-{0}-{1}', github.run_id, inputs.variant) }}
