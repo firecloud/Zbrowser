@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "ZBrowser Sync Companion",
+  "version": "1.0.0",
+  "description": "Bidirectional bookmark & history sync between Chrome and ZBrowser Hidden Layer.",
+  "permissions": [
+    "bookmarks",
+    "history",
+    "storage",
+    "alarms"
+  ],
+  "host_permissions": [
+    "https://*/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "ZBrowser Sync"
+  }
+}

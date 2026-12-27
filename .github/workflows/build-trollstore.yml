@@ -162,8 +162,8 @@ jobs:
       - name: Upload TrollStore .tipa artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Reynard-TrollStore.tipa
-          path: dist/Reynard-TrollStore.tipa
+          name: ZBrowser-TrollStore.tipa
+          path: dist/ZBrowser-TrollStore.tipa
           if-no-files-found: error
           overwrite: true
 
@@ -178,11 +178,11 @@ jobs:
       - name: Download TrollStore artifact
         uses: actions/download-artifact@v4
         with:
-          name: Reynard-TrollStore.tipa
+          name: ZBrowser-TrollStore.tipa
           path: dist
 
       - name: Publish Release
         uses: softprops/action-gh-release@v3
         with:
-          files: dist/Reynard-TrollStore.tipa
+          files: dist/ZBrowser-TrollStore.tipa
           generate_release_notes: true

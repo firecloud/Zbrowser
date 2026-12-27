@@ -85,7 +85,7 @@ final class OpenInViewController: UIViewController {
     }
     
     private func browserOpenURL(for sharedInput: String) -> URL? {
-        guard var components = URLComponents(string: "reynard://open") else {
+        guard var components = URLComponents(string: "zbrowser://open") else {
             return nil
         }
         
@@ -135,7 +135,7 @@ final class OpenInViewController: UIViewController {
     
     private func finishWithError(message: String) {
         let error = NSError(
-            domain: "com.minh-ton.Reynard.OpenIn",
+            domain: "com.zbrowser.app.OpenIn",
             code: 1,
             userInfo: [NSLocalizedDescriptionKey: message]
         )

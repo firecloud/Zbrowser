@@ -56,6 +56,21 @@ final class BrowserWindowManager {
         windows.append(window)
         return window
     }
+
+    func connectEmbedded(_ windowScene: UIWindowScene, draggedTabID: UUID?) -> BrowserWindow {
+        let sceneID = windowScene.session.persistentIdentifier
+        let startup: TabStartup
+        if let draggedTabID,
+           let transfer = detachTab(withID: draggedTabID, from: browsers) {
+            startup = TabStartup(windowID: tabStore.createWindow(sceneID: sceneID), transfer: transfer)
+        } else {
+            startup = TabStartup(windowID: tabStore.windowID(forSceneID: sceneID), transfer: nil)
+        }
+
+        let window = BrowserWindow(windowScene: windowScene, startup: startup, makeKeyAndVisible: false)
+        windows.append(window)
+        return window
+    }
     
     func activate(_ window: BrowserWindow) {
         guard let index = windows.firstIndex(where: { $0 === window }) else {

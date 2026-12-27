@@ -11,18 +11,24 @@ final class BrowserWindow {
     let window: UIWindow
     private let rootViewController: BrowserViewController
     
+    var rootController: BrowserViewController {
+        return rootViewController
+    }
+
     var browser: BrowserViewController {
         return rootViewController.contentBrowserViewController
     }
     
-    init(windowScene: UIWindowScene, startup: TabStartup) {
+    init(windowScene: UIWindowScene, startup: TabStartup, makeKeyAndVisible: Bool = true) {
         rootViewController = BrowserViewController(startup: startup)
         rootViewController.sessionManager.setApplicationForeground(windowScene.activationState != .background)
         
         let window = InteractionTrackingWindow(windowScene: windowScene)
         window.overrideUserInterfaceStyle = AppAppearanceController.userInterfaceStyle(for: Prefs.AppearanceSettings.appAppearance)
-        window.rootViewController = rootViewController
-        window.makeKeyAndVisible()
+        if makeKeyAndVisible {
+            window.rootViewController = rootViewController
+            window.makeKeyAndVisible()
+        }
         self.window = window
         
         window.onUserInteraction = { [weak self] in

@@ -8,10 +8,10 @@
 	<array>
 		<dict>
 			<key>CFBundleURLName</key>
-			<string>com.minh-ton.Reynard</string>
+			<string>com.zbrowser.app</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>reynard</string>
+				<string>zbrowser</string>
 				<string>http</string>
 				<string>https</string>
 			</array>
@@ -45,7 +45,7 @@
 		<string>processing</string>
 	</array>
 	<key>UIFileSharingEnabled</key>
-	<true/>
+	<false/>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
 	<key>UTImportedTypeDeclarations</key>

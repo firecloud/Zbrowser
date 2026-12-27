@@ -1,95 +1,89 @@
 //
 //  SceneDelegate.swift
-//  Reynard
-//
-//  Created by Minh Ton on 1/2/26.
+//  ZBrowser
 //
 
 import UIKit
 
 class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     var window: UIWindow?
-    private var browserWindow: BrowserWindow?
-    
+    private var dualLayerRoot: DualLayerRootViewController?
+
     func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
         guard let windowScene = (scene as? UIWindowScene) else { return }
-        
+
         let draggedTabID = connectionOptions.userActivities.lazy.compactMap(\.draggedTabID).first
-        let browserWindow = BrowserWindowManager.shared.connect(windowScene, draggedTabID: draggedTabID)
-        window = browserWindow.window
-        self.browserWindow = browserWindow
-        
+        let rootVC = DualLayerRootViewController(windowScene: windowScene, draggedTabID: draggedTabID)
+        let appWindow = UIWindow(windowScene: windowScene)
+        appWindow.overrideUserInterfaceStyle = AppAppearanceController.userInterfaceStyle(for: Prefs.AppearanceSettings.appAppearance)
+        appWindow.rootViewController = rootVC
+        appWindow.makeKeyAndVisible()
+
+        self.window = appWindow
+        self.dualLayerRoot = rootVC
+
         handleIncomingURLContexts(connectionOptions.urlContexts)
     }
-    
+
     func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
         handleIncomingURLContexts(URLContexts)
     }
-    
+
     func sceneDidDisconnect(_ scene: UIScene) {
-        guard let browserWindow else {
-            return
-        }
-        
-        BrowserWindowManager.shared.disconnect(browserWindow)
-        self.browserWindow = nil
+        dualLayerRoot?.sceneDidDisconnect()
+        dualLayerRoot = nil
         window = nil
     }
-    
+
     func sceneDidBecomeActive(_ scene: UIScene) {
-        guard let browserWindow else {
-            return
-        }
-        
-        BrowserWindowManager.shared.activate(browserWindow)
-        browserWindow.sceneDidBecomeActive()
+        dualLayerRoot?.sceneDidBecomeActive()
     }
-    
+
     func sceneWillResignActive(_ scene: UIScene) {
-        browserWindow?.sceneWillResignActive()
+        dualLayerRoot?.sceneWillResignActive()
     }
-    
+
     func windowScene(
         _ windowScene: UIWindowScene,
         didUpdate previousCoordinateSpace: UICoordinateSpace,
         interfaceOrientation previousInterfaceOrientation: UIInterfaceOrientation,
         traitCollection previousTraitCollection: UITraitCollection
     ) {
-        browserWindow?.interfaceOrientationDidChange(to: windowScene.interfaceOrientation)
+        dualLayerRoot?.interfaceOrientationDidChange(to: windowScene.interfaceOrientation)
     }
-    
+
     func sceneWillEnterForeground(_ scene: UIScene) {
-        browserWindow?.setForeground(true)
+        dualLayerRoot?.sceneWillEnterForeground()
     }
-    
+
     func sceneDidEnterBackground(_ scene: UIScene) {
-        browserWindow?.setForeground(false)
+        dualLayerRoot?.sceneDidEnterBackground()
     }
-    
+
     private func handleIncomingURLContexts(_ urlContexts: Set<UIOpenURLContext>) {
         guard let incomingURL = urlContexts.first?.url,
               let browserInput = browserInput(from: incomingURL) else {
             return
         }
-        
-        browserWindow?.openExternalInput(browserInput)
+
+        dualLayerRoot?.openExternalInput(browserInput)
     }
-    
+
     private func browserInput(from incomingURL: URL) -> String? {
         guard let scheme = incomingURL.scheme?.lowercased() else {
             return nil
         }
-        
+
         if scheme == "http" || scheme == "https" {
             return incomingURL.absoluteString
         }
-        
-        guard scheme == "reynard",
+
+        guard (scheme == "zbrowser" || scheme == "reynard"),
               let components = URLComponents(url: incomingURL, resolvingAgainstBaseURL: false),
               let input = components.queryItems?.first(where: { $0.name == "url" })?.value else {
             return nil
         }
-        
+
         return input
     }
 }
